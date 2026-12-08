@@ -262,6 +262,9 @@ Resultado esperado: código de saída 0, 0 testes com falha e 0 ignorados (hoje,
 5. Para reprocessar manualmente, use **Move messages** (plugin shovel) ou republique o payload na exchange do evento. Não há reentrega automática.
 6. Para ver o evento publicado por este serviço, abra a aba **Exchanges** e localize `Credito.Contratos:ClienteCadastrado`.
 
+## Roteiro do outbox com broker parado
+
+`scripts/testar-outbox-broker-parado.ps1` para o RabbitMQ, cadastra um cliente, confere 1 registro em `OutboxMessage`, religa o broker e mede o tempo até a tabela esvaziar (limite de 60 s). Com `clientes-service` e `propostas-service` em execução e `PGPASSWORD` definida, rode `pwsh scripts/testar-outbox-broker-parado.ps1`. Sem privilégio de administrador, o roteiro pausa e pede `Stop-Service RabbitMQ` e depois `Start-Service RabbitMQ` em um PowerShell de administrador. Resultado esperado: POST 201 com o broker parado, 1 registro pendente, tabela vazia em até 60 s após religar e `GET /api/v1/propostas/{clienteId}` com 200.
 ## Estrutura
 
 ```text
