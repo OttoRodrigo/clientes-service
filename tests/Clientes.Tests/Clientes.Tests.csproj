@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\Clientes.Domain\Clientes.Domain.csproj" />
     <ProjectReference Include="..\..\src\Clientes.Application\Clientes.Application.csproj" />
     <ProjectReference Include="..\..\src\Clientes.Infrastructure\Clientes.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Clientes.Api\Clientes.Api.csproj" />
   </ItemGroup>
 
 </Project>
