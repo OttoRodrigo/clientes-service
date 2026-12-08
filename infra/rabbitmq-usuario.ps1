@@ -1,6 +1,6 @@
 # Cria o usuario proprio do RabbitMQ (o usuario guest so aceita conexoes de localhost).
 # Execute em PowerShell como administrador (ou com o cookie Erlang acessivel).
-# Uso: pwsh infra/rabbitmq-usuario.ps1 -Usuario <USUARIO> -Senha <SENHA>
+# Uso: pwsh infra/rabbitmq-usuario.ps1 -Usuario <USUARIO> -Senha <SENHA> (ou powershell -File ...)
 param(
     [Parameter(Mandatory = $true)][string]$Usuario,
     [Parameter(Mandatory = $true)][string]$Senha,

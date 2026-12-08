@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Verifica que o outbox do clientes-service guarda o ClienteCadastrado com o RabbitMQ parado.
 .DESCRIPTION
@@ -18,7 +18,7 @@ Ao terminar (mesmo com falha) o roteiro tenta deixar o RabbitMQ em Running.
 [CmdletBinding()]
 param(
     [string] $ClientesUrl = 'http://localhost:5001',
-    [string] $PropostasUrl = 'http://localhost:5015',
+    [string] $PropostasUrl = 'http://localhost:5002',
     [string] $Psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe',
     [string] $PgHost = 'localhost',
     [int] $PgPorta = 5433,
