@@ -27,6 +27,6 @@ Use apenas placeholders em arquivos versionados. Valores reais ficam em variáve
 ```powershell
 $env:PGPASSWORD = '<SENHA_POSTGRES>'   # apenas na sessão
 psql -U postgres -p 5433 -f infra/init-db.sql
-pwsh infra/rabbitmq-usuario.ps1 -Usuario '<USUARIO_RABBITMQ>' -Senha '<SENHA_RABBITMQ>'   # como administrador
-pwsh scripts/checar-infra.ps1
+pwsh infra/rabbitmq-usuario.ps1 -Usuario '<USUARIO_RABBITMQ>' -Senha '<SENHA_RABBITMQ>'   # como administrador; ou use powershell -File
+pwsh scripts/checar-infra.ps1   # ou: powershell -File scripts/checar-infra.ps1
 ```

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Checkpoint final ponta a ponta: cadastro de cliente ate a emissao dos cartoes.
 .DESCRIPTION
@@ -17,7 +17,7 @@ param(
     [string] $Cpf = '52998224725',
     [string] $Nome = 'Cliente Checkpoint Final',
     [string] $ClientesUrl = 'http://localhost:5001',
-    [string] $PropostasUrl = 'http://localhost:5015',
+    [string] $PropostasUrl = 'http://localhost:5002',
     [string] $CartoesUrl = 'http://localhost:5003',
     [int] $LimiteSegundos = 30,
     [int] $IntervaloSegundos = 2

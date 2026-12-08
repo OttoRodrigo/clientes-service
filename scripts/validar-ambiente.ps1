@@ -12,8 +12,8 @@ if (-not $env:ERLANG_HOME) { $env:ERLANG_HOME = [Environment]::GetEnvironmentVar
 $verificacoes = @(
     @{ Nome = '.NET SDK'; Comando = { dotnet --version }; Teste = { param($s) $s -match '^10\.' };
        Correcao = 'winget install Microsoft.DotNet.SDK.10' },
-    @{ Nome = 'PostgreSQL (16 ou superior)'; Comando = { psql --version }; Teste = { param($s) $s -match 'psql \(PostgreSQL\) (\d+)' -and [int]$Matches[1] -ge 16 };
-       Correcao = 'winget install PostgreSQL.PostgreSQL.16 ou https://www.postgresql.org/download/windows/' },
+    @{ Nome = 'PostgreSQL 18'; Comando = { psql --version }; Teste = { param($s) $s -match 'psql \(PostgreSQL\) 18' };
+       Correcao = 'instalar o PostgreSQL 18 (porta 5433 neste ambiente): https://www.postgresql.org/download/windows/' },
     @{ Nome = 'Git'; Comando = { git --version }; Teste = { param($s) $s -match '^git version' };
        Correcao = 'winget install Git.Git' },
     @{ Nome = 'dotnet-ef'; Comando = { dotnet ef --version }; Teste = { param($s) $s -match 'Entity Framework Core' -and $s -match '10\.' };

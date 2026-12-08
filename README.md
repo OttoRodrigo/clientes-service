@@ -16,19 +16,19 @@ Resumo do fluxo: `POST /api/v1/clientes` grava o cliente e o outbox na mesma tra
 
 ## Pré-requisitos
 
-| Ferramenta | Versão mínima | Verificação |
+| Ferramenta | Versão | Verificação |
 |---|---|---|
 | SDK .NET | 10.0 | `dotnet --version` |
-| PostgreSQL | 16 (versão usada: 18, porta 5433) | `psql --version` |
+| PostgreSQL | 18 (obrigatória; porta 5433 neste ambiente) | `psql --version` (deve iniciar em `psql (PostgreSQL) 18`) |
 | RabbitMQ Server com Erlang/OTP | RabbitMQ 3.13 ou superior, com o plugin `rabbitmq_management` | `Get-Service RabbitMQ` |
 | Git | 2.40 | `git --version` |
 | `dotnet-ef` (opcional, para migrations) | 10.x | `dotnet ef --version` |
-| PowerShell 7 (`pwsh`) | 7.x | `pwsh --version` |
+| PowerShell 7 (`pwsh`) | 7.x (o Windows PowerShell 5.1, `powershell`, também executa os scripts) | `pwsh --version` |
 
 Para conferir tudo de uma vez, execute na raiz do repositório:
 
 ```powershell
-pwsh scripts/validar-ambiente.ps1
+pwsh scripts/validar-ambiente.ps1   # ou: powershell -File scripts/validar-ambiente.ps1
 ```
 
 O script imprime `OK` para cada ferramenta presente ou o comando de correção para a que faltar.
@@ -87,7 +87,7 @@ Get-Service RabbitMQ
 O PostgreSQL 18 aparece como `postgresql-x64-18` e todos devem estar com o status `Running`. Para checar também portas, painel e `SELECT 1`, use:
 
 ```powershell
-pwsh scripts/checar-infra.ps1
+pwsh scripts/checar-infra.ps1   # ou: powershell -File scripts/checar-infra.ps1
 ```
 
 Saída esperada: `OK` em `TCP 5433`, `TCP 5672`, `HTTP 15672`, `SELECT 1`, `Servico postgresql-x64-18` e `Servico RabbitMQ`, terminando em `Infraestrutura OK.` (código de saída 0). O script lê a senha do `postgres` de `PGPASSWORD`.
@@ -105,14 +105,14 @@ Nenhuma credencial real é versionada. Defina os valores como variáveis de ambi
 | `ASPNETCORE_URLS` | URL de escuta da API | Não (use `http://localhost:5001`) | `http://localhost:5001` |
 | `ASPNETCORE_ENVIRONMENT` | Ambiente; em `Development` as migrations são aplicadas na subida | Não | `Development` |
 
-Os mesmos nomes valem nos outros serviços, trocando o banco (`propostas_db`, `cartoes_db`) e a porta (5002 e 5003). Há mais detalhes em [`infra/variaveis-ambiente.md`](infra/variaveis-ambiente.md).
+Os mesmos nomes valem nos outros serviços, trocando o banco (`propostas_db`, `cartoes_db`) e a porta (5002 para o `propostas-service` e 5003 para o `cartoes-service`, ambos iniciados com `--no-launch-profile`). Há mais detalhes em [`infra/variaveis-ambiente.md`](infra/variaveis-ambiente.md).
 
 ## Execução local
 
 1. Instale PostgreSQL e RabbitMQ e habilite o `rabbitmq_management` (seção acima).
 2. Confirme que os serviços estão ativos: `Get-Service postgresql*` e `Get-Service RabbitMQ`.
 3. Crie os bancos: `psql -U postgres -p 5433 -f infra/init-db.sql`.
-4. Crie o usuário do RabbitMQ: `pwsh infra/rabbitmq-usuario.ps1 -Usuario '<USUARIO_RABBITMQ>' -Senha '<SENHA_RABBITMQ>'`.
+4. Crie o usuário do RabbitMQ: `pwsh infra/rabbitmq-usuario.ps1 -Usuario '<USUARIO_RABBITMQ>' -Senha '<SENHA_RABBITMQ>'` (ou `powershell -File infra/rabbitmq-usuario.ps1 ...`).
 5. Defina as variáveis de ambiente na sessão atual (troque os placeholders):
 
    ```powershell
@@ -264,7 +264,7 @@ Resultado esperado: código de saída 0, 0 testes com falha e 0 ignorados (hoje,
 
 ## Roteiro do outbox com broker parado
 
-`scripts/testar-outbox-broker-parado.ps1` para o RabbitMQ, cadastra um cliente, confere 1 registro em `OutboxMessage`, religa o broker e mede o tempo até a tabela esvaziar (limite de 60 s). Com `clientes-service` e `propostas-service` em execução e `PGPASSWORD` definida, rode `pwsh scripts/testar-outbox-broker-parado.ps1`. Sem privilégio de administrador, o roteiro pausa e pede `Stop-Service RabbitMQ` e depois `Start-Service RabbitMQ` em um PowerShell de administrador. Resultado esperado: POST 201 com o broker parado, 1 registro pendente, tabela vazia em até 60 s após religar e `GET /api/v1/propostas/{clienteId}` com 200.
+`scripts/testar-outbox-broker-parado.ps1` para o RabbitMQ, cadastra um cliente, confere 1 registro em `OutboxMessage`, religa o broker e mede o tempo até a tabela esvaziar (limite de 60 s). Com `clientes-service` e `propostas-service` em execução e `PGPASSWORD` definida, rode `pwsh scripts/testar-outbox-broker-parado.ps1` (ou `powershell -File scripts/testar-outbox-broker-parado.ps1`). Sem privilégio de administrador, o roteiro pausa e pede `Stop-Service RabbitMQ` e depois `Start-Service RabbitMQ` em um PowerShell de administrador. Resultado esperado: POST 201 com o broker parado, 1 registro pendente, tabela vazia em até 60 s após religar e `GET /api/v1/propostas/{clienteId}` com 200.
 ## Estrutura
 
 ```text
@@ -281,3 +281,15 @@ clientes-service/
 ```
 
 O fluxo de Git é Git Flow (`main`, `develop`, `feature/...`) com commits no formato `<tipo>: <descrição>`.
+
+## Próximos passos
+
+Itens ainda não implementados, que podem ser a evolução do serviço:
+
+- Health checks (`/health`) para banco e broker.
+- Correlation id nas requisições e logging estruturado.
+- `Dockerfile`, `docker-compose` e pipeline de CI.
+- Testes de integração com Testcontainers.
+- Fixar as versões dos pacotes NuGet.
+- O evento `ClienteCadastrado` carrega nome, CPF e e-mail pelo broker. São dados pessoais; em produção, avaliar minimização ou criptografia desses campos.
+- O Swagger fica ativo em todos os ambientes, e as migrations automáticas rodam só em `Development`.
