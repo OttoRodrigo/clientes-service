@@ -1,4 +1,5 @@
-﻿using Clientes.Domain;
+using Clientes.Domain;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clientes.Infrastructure.Persistence;
@@ -10,5 +11,10 @@ public sealed class ClientesDbContext(DbContextOptions<ClientesDbContext> option
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClientesDbContext).Assembly);
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
     }
 }
+
+
